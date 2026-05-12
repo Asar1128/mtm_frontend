@@ -85,8 +85,8 @@ export default function DoctorDashboardPage() {
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-white mb-2">Doctor Dashboard</h1>
-          <p className="text-slate-400">Welcome back, {user?.email?.split('@')[0]}</p>
+          <h1 className="text-3xl font-bold text-theme-text mb-2">Doctor Dashboard</h1>
+          <p className="text-theme-muted font-medium">Welcome back, {user?.email?.split('@')[0]}</p>
         </div>
 
         {/* Stats Grid */}
@@ -97,16 +97,16 @@ export default function DoctorDashboardPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1 }}
-              className="bg-slate-900/50 border border-slate-800 rounded-2xl p-5"
+              className="bg-white border border-theme-primary-light/50 rounded-[24px] p-6 shadow-sm hover:shadow-md transition-all"
             >
-              <div className={`w-10 h-10 rounded-xl ${stat.bg} flex items-center justify-center mb-3`}>
-                <stat.icon className={stat.color} size={20} />
+              <div className={`w-12 h-12 rounded-2xl ${stat.bg} flex items-center justify-center mb-4`}>
+                <stat.icon className={stat.color} size={24} />
               </div>
-              <p className="text-2xl font-bold text-white">
+              <p className="text-3xl font-bold text-theme-text">
                 {stat.value}
                 {stat.suffix}
               </p>
-              <p className="text-sm text-slate-500 mt-1">{stat.label}</p>
+              <p className="text-sm text-theme-muted mt-1 font-medium">{stat.label}</p>
             </motion.div>
           ))}
         </div>
@@ -117,11 +117,11 @@ export default function DoctorDashboardPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="bg-slate-900/50 border border-slate-800 rounded-2xl p-6"
+            className="bg-white border border-theme-primary-light/50 rounded-[32px] p-8 shadow-sm hover:shadow-md transition-all"
           >
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-                <Calendar size={18} className="text-emerald-400" />
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-theme-text flex items-center gap-2">
+                <Calendar size={20} className="text-theme-primary" />
                 Upcoming Appointments
               </h2>
               <Button
@@ -137,16 +137,16 @@ export default function DoctorDashboardPage() {
                 {upcomingAppointments.slice(0, 5).map((apt) => (
                   <div
                     key={apt.id}
-                    className="flex items-center gap-3 p-3 bg-slate-800/50 rounded-xl"
+                    className="flex items-center gap-4 p-4 bg-theme-bg rounded-[20px]"
                   >
-                    <Avatar fallback={apt.patient?.name || 'P'} size="sm" />
+                    <Avatar fallback={apt.patient?.name || 'P'} size="md" />
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-white text-sm truncate">
+                      <p className="font-bold text-theme-text text-base truncate">
                         {apt.patient?.name || 'Unknown Patient'}
                       </p>
-                      <div className="flex items-center gap-3 text-xs text-slate-400 mt-0.5">
-                        <span className="flex items-center gap-1">
-                          <Clock size={12} /> {apt.appointmentDate} {apt.startTime}
+                      <div className="flex items-center gap-3 text-xs font-medium text-theme-muted mt-1">
+                        <span className="flex items-center gap-1.5">
+                          <Clock size={14} className="text-theme-primary" /> {apt.appointmentDate} {apt.startTime}
                         </span>
                         <Badge variant={apt.consultationType === 'ONLINE' ? 'info' : 'outline'} size="sm">
                           {apt.consultationType}
@@ -163,9 +163,9 @@ export default function DoctorDashboardPage() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8">
-                <Calendar className="mx-auto text-slate-600 mb-2" size={32} />
-                <p className="text-slate-500 text-sm">No upcoming appointments</p>
+              <div className="text-center py-12">
+                <Calendar className="mx-auto text-theme-muted/50 mb-3" size={36} />
+                <p className="text-theme-muted font-medium">No upcoming appointments</p>
               </div>
             )}
           </motion.div>
@@ -175,11 +175,11 @@ export default function DoctorDashboardPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="bg-slate-900/50 border border-slate-800 rounded-2xl p-6"
+            className="bg-white border border-theme-primary-light/50 rounded-[32px] p-8 shadow-sm hover:shadow-md transition-all"
           >
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-                <MessageSquare size={18} className="text-amber-400" />
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-theme-text flex items-center gap-2">
+                <MessageSquare size={20} className="text-theme-primary" />
                 Recent Conversations
               </h2>
               <Button
@@ -195,15 +195,15 @@ export default function DoctorDashboardPage() {
                 {sessions.slice(0, 5).map((session) => (
                   <div
                     key={session.id}
-                    className="flex items-center gap-3 p-3 bg-slate-800/50 rounded-xl cursor-pointer hover:bg-slate-800 transition-colors"
+                    className="flex items-center gap-4 p-4 bg-theme-bg rounded-[20px] cursor-pointer hover:bg-theme-bg-secondary transition-colors"
                     onClick={() => navigate('/chat')}
                   >
-                    <Avatar fallback={session.patient?.name || 'P'} size="sm" />
+                    <Avatar fallback={session.patient?.name || 'P'} size="md" />
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-white text-sm truncate">
+                      <p className="font-bold text-theme-text text-base truncate">
                         {session.patient?.name || 'Unknown Patient'}
                       </p>
-                      <p className="text-xs text-slate-500 mt-0.5">
+                      <p className="text-xs font-medium text-theme-muted mt-1">
                         {session.status === 'AI_HANDLING'
                           ? 'AI is handling this conversation'
                           : 'Tap to view messages'}
@@ -216,9 +216,9 @@ export default function DoctorDashboardPage() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8">
-                <MessageSquare className="mx-auto text-slate-600 mb-2" size={32} />
-                <p className="text-slate-500 text-sm">No conversations yet</p>
+              <div className="text-center py-12">
+                <MessageSquare className="mx-auto text-theme-muted/50 mb-3" size={36} />
+                <p className="text-theme-muted font-medium">No conversations yet</p>
               </div>
             )}
           </motion.div>
@@ -229,9 +229,9 @@ export default function DoctorDashboardPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6 }}
-          className="mt-6 bg-slate-900/50 border border-slate-800 rounded-2xl p-6"
+          className="mt-6 bg-white border border-theme-primary-light/50 rounded-[32px] p-8 shadow-sm"
         >
-          <h2 className="text-lg font-semibold text-white mb-4">Quick Actions</h2>
+          <h2 className="text-xl font-bold text-theme-text mb-6">Quick Actions</h2>
           <div className="flex flex-wrap gap-3">
             <Button onClick={() => navigate('/doctor/profile')}>
               <Users size={16} className="mr-2" /> Edit Profile

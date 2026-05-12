@@ -89,7 +89,7 @@ export default function AppointmentsPage() {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-slate-900/50 border border-slate-800 rounded-2xl p-5"
+        className="bg-white border border-theme-primary-light/50 rounded-[24px] p-6 shadow-sm hover:shadow-md transition-shadow"
       >
         <div className="flex flex-col sm:flex-row justify-between gap-4">
           <div className="flex-1">
@@ -103,22 +103,22 @@ export default function AppointmentsPage() {
                 )}
               </Badge>
             </div>
-            <h3 className="font-semibold text-white">
+            <h3 className="font-bold text-theme-text text-lg mt-1">
               {isDoctor ? `Patient: ${otherParty?.name || 'Unknown'}` : `Dr. ${otherParty?.name || 'Unknown'}`}
             </h3>
             {!isDoctor && otherParty && (
-              <p className="text-sm text-emerald-400">{(otherParty as any).specialization}</p>
+              <p className="text-sm font-medium text-theme-primary">{(otherParty as any).specialization}</p>
             )}
-            <div className="flex flex-wrap gap-4 mt-2 text-sm text-slate-400">
-              <span className="flex items-center gap-1">
-                <Calendar size={14} /> {appointment.appointmentDate}
+            <div className="flex flex-wrap gap-4 mt-3 text-sm text-theme-muted font-medium">
+              <span className="flex items-center gap-1.5">
+                <Calendar size={15} className="text-theme-primary" /> {appointment.appointmentDate}
               </span>
-              <span className="flex items-center gap-1">
-                <Clock size={14} /> {appointment.startTime} - {appointment.endTime}
+              <span className="flex items-center gap-1.5">
+                <Clock size={15} className="text-theme-primary" /> {appointment.startTime} - {appointment.endTime}
               </span>
             </div>
             {appointment.symptoms && (
-              <p className="text-sm text-slate-500 mt-2">Symptoms: {appointment.symptoms}</p>
+              <p className="text-sm text-theme-muted mt-3 bg-theme-bg p-3 rounded-xl">Symptoms: <span className="text-theme-text">{appointment.symptoms}</span></p>
             )}
           </div>
           <div className="flex flex-col gap-2">
@@ -160,7 +160,7 @@ export default function AppointmentsPage() {
     <div className="min-h-screen pt-24 pb-12 px-4">
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center justify-between mb-8">
-          <h1 className="text-3xl font-bold text-white">My Appointments</h1>
+          <h1 className="text-3xl font-bold text-theme-text">My Appointments</h1>
           {user?.role === 'PATIENT' && (
             <Button onClick={() => navigate('/search')}>
               <Calendar size={16} className="mr-2" /> Book New
@@ -168,10 +168,9 @@ export default function AppointmentsPage() {
           )}
         </div>
 
-        {/* Upcoming */}
-        <div className="mb-8">
-          <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-            <Clock size={18} className="text-emerald-400" />
+        <div className="mb-10">
+          <h2 className="text-xl font-bold text-theme-text mb-5 flex items-center gap-2">
+            <Clock size={20} className="text-theme-primary" />
             Upcoming ({upcoming.length})
           </h2>
           {upcoming.length > 0 ? (
@@ -181,17 +180,16 @@ export default function AppointmentsPage() {
               ))}
             </div>
           ) : (
-            <div className="text-center py-10 bg-slate-900/30 border border-slate-800 rounded-2xl">
-              <Calendar className="mx-auto text-slate-600 mb-2" size={32} />
-              <p className="text-slate-500">No upcoming appointments</p>
+            <div className="text-center py-12 bg-white border border-theme-primary-light/50 shadow-sm rounded-[24px]">
+              <Calendar className="mx-auto text-theme-primary/50 mb-3" size={36} />
+              <p className="text-theme-muted font-medium">No upcoming appointments</p>
             </div>
           )}
         </div>
 
-        {/* Past */}
         <div>
-          <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-            <CheckCircle size={18} className="text-slate-400" />
+          <h2 className="text-xl font-bold text-theme-text mb-5 flex items-center gap-2">
+            <CheckCircle size={20} className="text-theme-muted" />
             History ({past.length})
           </h2>
           {past.length > 0 ? (
@@ -201,9 +199,9 @@ export default function AppointmentsPage() {
               ))}
             </div>
           ) : (
-            <div className="text-center py-10 bg-slate-900/30 border border-slate-800 rounded-2xl">
-              <AlertCircle className="mx-auto text-slate-600 mb-2" size={32} />
-              <p className="text-slate-500">No past appointments</p>
+            <div className="text-center py-12 bg-white border border-theme-primary-light/50 shadow-sm rounded-[24px]">
+              <AlertCircle className="mx-auto text-theme-muted/50 mb-3" size={36} />
+              <p className="text-theme-muted font-medium">No past appointments</p>
             </div>
           )}
         </div>
@@ -215,14 +213,14 @@ export default function AppointmentsPage() {
           title="Cancel Appointment"
         >
           <div className="space-y-4">
-            <p className="text-slate-300">Are you sure you want to cancel this appointment?</p>
+            <p className="text-theme-muted">Are you sure you want to cancel this appointment?</p>
             <div>
-              <label className="text-sm font-medium text-slate-300 mb-1 block">Reason (optional)</label>
+              <label className="text-sm font-semibold text-theme-text mb-2 block">Reason (optional)</label>
               <textarea
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
                 placeholder="Please provide a reason..."
-                className="input-field w-full resize-y min-h-[80px]"
+                className="w-full bg-theme-bg border border-theme-primary-light focus:border-theme-primary rounded-xl px-4 py-3 text-sm text-theme-text placeholder:text-theme-muted outline-none transition-all resize-y min-h-[80px]"
                 maxLength={200}
               />
             </div>

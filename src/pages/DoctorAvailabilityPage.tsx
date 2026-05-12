@@ -105,8 +105,8 @@ export default function DoctorAvailabilityPage() {
         >
           <div className="flex items-center justify-between mb-8">
             <div>
-              <h1 className="text-3xl font-bold text-white mb-2">Availability Schedule</h1>
-              <p className="text-slate-400">Set your weekly availability for appointments</p>
+              <h1 className="text-3xl font-bold text-theme-text mb-2">Availability Schedule</h1>
+              <p className="text-theme-muted font-medium">Set your weekly availability for appointments</p>
             </div>
             <Button onClick={addSlot}>
               <Plus size={16} className="mr-2" /> Add Slot
@@ -119,9 +119,9 @@ export default function DoctorAvailabilityPage() {
                 key={index}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-slate-900/50 border border-slate-800 rounded-2xl p-5"
+                className="bg-white border border-theme-primary-light/50 rounded-[32px] p-8 shadow-sm mb-4"
               >
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 items-end">
                   <Select
                     label="Day"
                     value={slot.dayOfWeek.toString()}
@@ -129,7 +129,7 @@ export default function DoctorAvailabilityPage() {
                     options={daysOfWeek.map((d) => ({ value: d.value.toString(), label: d.label }))}
                   />
                   <div>
-                    <label className="text-sm font-medium text-slate-300 mb-1.5 block">Start Time</label>
+                    <label className="text-sm font-semibold text-theme-text mb-2 block">Start Time</label>
                     <input
                       type="time"
                       value={slot.startTime}
@@ -138,7 +138,7 @@ export default function DoctorAvailabilityPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-slate-300 mb-1.5 block">End Time</label>
+                    <label className="text-sm font-semibold text-theme-text mb-2 block">End Time</label>
                     <input
                       type="time"
                       value={slot.endTime}
@@ -152,9 +152,9 @@ export default function DoctorAvailabilityPage() {
                     onChange={(e) => updateSlot(index, 'consultationType', e.target.value)}
                     options={typeOptions}
                   />
-                  <div className="flex gap-2">
-                    <div>
-                      <label className="text-sm font-medium text-slate-300 mb-1.5 block">Duration (min)</label>
+                  <div className="flex gap-4">
+                    <div className="flex-1">
+                      <label className="text-sm font-semibold text-theme-text mb-2 block">Duration (min)</label>
                       <select
                         value={slot.slotDurationMinutes}
                         onChange={(e) => updateSlot(index, 'slotDurationMinutes', parseInt(e.target.value))}
@@ -167,10 +167,10 @@ export default function DoctorAvailabilityPage() {
                     </div>
                     <button
                       onClick={() => removeSlot(index)}
-                      className="p-2 rounded-lg hover:bg-red-500/10 text-slate-400 hover:text-red-400 transition-colors self-center mt-6"
+                      className="p-3.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-500 hover:text-red-600 transition-colors self-end"
                       aria-label="Remove slot"
                     >
-                      <Trash2 size={18} />
+                      <Trash2 size={20} />
                     </button>
                   </div>
                 </div>

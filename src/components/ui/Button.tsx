@@ -14,8 +14,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 const variantClasses: Record<Variant, string> = {
   primary:   'btn-primary',
   secondary: 'btn-secondary',
-  ghost:     'text-slate-300 hover:text-white hover:bg-white/10 px-6 py-3 rounded-xl transition-all duration-200',
-  danger:    'bg-red-600/80 hover:bg-red-500 text-white font-semibold px-6 py-3 rounded-xl transition-all duration-200 active:scale-95',
+  ghost:     'text-theme-text font-semibold hover:text-theme-primary hover:bg-theme-primary-light/30 px-6 py-3 rounded-xl transition-all duration-200',
+  danger:    'bg-red-600 hover:bg-red-500 text-white font-semibold px-6 py-3 rounded-xl transition-all duration-200 active:scale-95 shadow-sm hover:shadow',
 };
 
 const sizeClasses: Record<Size, string> = {

@@ -132,13 +132,13 @@ export default function DoctorProfileEditPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <h1 className="text-3xl font-bold text-white mb-2">Doctor Profile</h1>
-          <p className="text-slate-400 mb-8">Manage your professional information</p>
+          <h1 className="text-3xl font-bold text-theme-text mb-2">Doctor Profile</h1>
+          <p className="text-theme-muted font-medium mb-8">Manage your professional information</p>
 
-          <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-8">
+          <div className="bg-white border border-theme-primary-light/50 rounded-[32px] p-8 shadow-sm">
             {/* Profile Image */}
-            <div className="flex items-center gap-4 mb-8">
-              <div className="w-20 h-20 rounded-full bg-slate-800 flex items-center justify-center overflow-hidden">
+            <div className="flex items-center gap-6 mb-10">
+              <div className="w-24 h-24 rounded-full bg-theme-bg flex items-center justify-center overflow-hidden border border-theme-primary-light/50 shadow-inner">
                 {profileImage ? (
                   <img
                     src={URL.createObjectURL(profileImage)}
@@ -146,7 +146,7 @@ export default function DoctorProfileEditPage() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <User size={32} className="text-slate-500" />
+                  <User size={36} className="text-theme-muted/50" />
                 )}
               </div>
               <div>
@@ -157,11 +157,11 @@ export default function DoctorProfileEditPage() {
                     onChange={handleImageChange}
                     className="hidden"
                   />
-                  <span className="btn-secondary text-sm px-4 py-2 rounded-xl flex items-center gap-2">
-                    <Upload size={14} /> Upload Photo
+                  <span className="bg-theme-bg hover:bg-theme-bg-secondary text-theme-text text-sm font-medium px-5 py-2.5 rounded-xl flex items-center gap-2 transition-colors border border-theme-primary-light/50 cursor-pointer">
+                    <Upload size={16} className="text-theme-primary" /> Upload Photo
                   </span>
                 </label>
-                <p className="text-xs text-slate-500 mt-1">JPG, PNG up to 5MB</p>
+                <p className="text-xs font-medium text-theme-muted mt-2">JPG, PNG up to 5MB</p>
               </div>
             </div>
 

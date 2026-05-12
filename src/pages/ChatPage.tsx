@@ -87,9 +87,9 @@ export default function ChatPage() {
   return (
     <div className="min-h-screen pt-16 pb-0 flex">
       {/* Sidebar - Sessions List */}
-      <div className={`${activeSession ? 'hidden md:flex' : 'flex'} w-full md:w-80 flex-col border-r border-slate-800 bg-slate-900/50`}>
-        <div className="p-4 border-b border-slate-800">
-          <h2 className="text-lg font-semibold text-white">Messages</h2>
+      <div className={`${activeSession ? 'hidden md:flex' : 'flex'} w-full md:w-80 flex-col border-r border-theme-primary-light bg-white`}>
+        <div className="p-4 border-b border-theme-primary-light/50">
+          <h2 className="text-lg font-bold text-theme-text">Messages</h2>
         </div>
         <div className="flex-1 overflow-y-auto">
           {sessions && sessions.length > 0 ? (
@@ -97,16 +97,16 @@ export default function ChatPage() {
               <button
                 key={session.id}
                 onClick={() => setActiveSession(session.id)}
-                className={`w-full flex items-center gap-3 p-4 hover:bg-slate-800/50 transition-colors text-left ${
-                  activeSession === session.id ? 'bg-slate-800/50 border-l-2 border-emerald-500' : ''
+                className={`w-full flex items-center gap-3 p-4 hover:bg-theme-primary-light/30 transition-colors text-left ${
+                  activeSession === session.id ? 'bg-theme-primary-light/50 border-l-2 border-theme-primary' : ''
                 }`}
               >
                 <Avatar fallback="D" size="md" />
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-white truncate">
+                  <p className="font-bold text-theme-text truncate">
                     Dr. {session.doctor?.name || 'Unknown'}
                   </p>
-                  <p className="text-xs text-slate-500 truncate">
+                  <p className="text-xs font-medium text-theme-muted truncate">
                     {session.status === 'AI_HANDLING' ? 'AI is responding...' : 'Tap to chat'}
                   </p>
                 </div>
@@ -117,8 +117,8 @@ export default function ChatPage() {
             ))
           ) : (
             <div className="p-8 text-center">
-              <Bot className="mx-auto text-slate-600 mb-2" size={32} />
-              <p className="text-slate-500 text-sm">No conversations yet</p>
+              <Bot className="mx-auto text-theme-muted/50 mb-3" size={36} />
+              <p className="text-theme-muted font-medium text-sm">No conversations yet</p>
               <Button
                 variant="secondary"
                 size="sm"
@@ -134,21 +134,21 @@ export default function ChatPage() {
 
       {/* Chat Area */}
       {activeSession ? (
-        <div className="flex-1 flex flex-col bg-slate-950">
+        <div className="flex-1 flex flex-col bg-theme-bg">
           {/* Header */}
-          <div className="flex items-center gap-3 p-4 border-b border-slate-800">
+          <div className="flex items-center gap-3 p-4 border-b border-theme-primary-light bg-white">
             <button
               onClick={() => setActiveSession(null)}
-              className="md:hidden p-2 hover:bg-slate-800 rounded-lg text-slate-400"
+              className="md:hidden p-2 hover:bg-theme-primary-light/50 rounded-lg text-theme-muted"
             >
               <ArrowLeft size={20} />
             </button>
             <Avatar fallback="D" size="sm" />
             <div className="flex-1">
-              <p className="font-medium text-white">
+              <p className="font-bold text-theme-text">
                 Dr. {activeSessionData?.doctor?.name || 'Unknown'}
               </p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs font-medium text-theme-primary">
                 {isConnected ? 'Connected' : 'Connecting...'}
               </p>
             </div>
@@ -167,17 +167,17 @@ export default function ChatPage() {
                   }`}
                 >
                   <div
-                    className={`max-w-[70%] rounded-2xl px-4 py-3 ${
+                    className={`max-w-[70%] rounded-2xl px-4 py-3 shadow-sm ${
                       msg.senderType === 'PATIENT'
-                        ? 'bg-emerald-600 text-white rounded-br-md'
+                        ? 'bg-theme-primary text-white rounded-br-sm'
                         : msg.senderType === 'AI'
-                        ? 'bg-slate-800 border border-slate-700 text-slate-300 rounded-bl-md'
-                        : 'bg-slate-800 text-white rounded-bl-md'
+                        ? 'bg-white border border-theme-primary-light/50 text-theme-text rounded-bl-sm'
+                        : 'bg-white border border-theme-primary-light/50 text-theme-text rounded-bl-sm'
                     }`}
                   >
                     {msg.senderType === 'AI' && (
-                      <div className="flex items-center gap-1 mb-1 text-amber-400 text-xs">
-                        <Bot size={12} /> AI Assistant
+                      <div className="flex items-center gap-1 mb-1 text-theme-primary font-semibold text-xs">
+                        <Bot size={14} /> AI Assistant
                       </div>
                     )}
                     <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
@@ -192,7 +192,7 @@ export default function ChatPage() {
           </div>
 
           {/* Input */}
-          <div className="p-4 border-t border-slate-800">
+          <div className="p-4 border-t border-theme-primary-light bg-white">
             <div className="flex gap-3">
               <input
                 ref={inputRef}
@@ -201,7 +201,7 @@ export default function ChatPage() {
                 onChange={(e) => setMessageInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Type a message..."
-                className="input-field flex-1"
+                className="w-full bg-theme-bg border border-theme-primary-light/50 focus:border-theme-primary rounded-xl px-4 py-3 text-sm text-theme-text placeholder:text-theme-muted outline-none transition-all shadow-sm"
                 maxLength={1000}
               />
               <Button onClick={handleSend} disabled={!messageInput.trim()}>
@@ -211,10 +211,10 @@ export default function ChatPage() {
           </div>
         </div>
       ) : (
-        <div className="hidden md:flex flex-1 items-center justify-center bg-slate-950">
+        <div className="hidden md:flex flex-1 items-center justify-center bg-theme-bg">
           <div className="text-center">
-            <MessageSquare className="mx-auto text-slate-700 mb-4" size={48} />
-            <p className="text-slate-500">Select a conversation to start chatting</p>
+            <MessageSquare className="mx-auto text-theme-muted/30 mb-4" size={48} />
+            <p className="text-theme-muted font-medium">Select a conversation to start chatting</p>
           </div>
         </div>
       )}
