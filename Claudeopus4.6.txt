@@ -1,0 +1,392 @@
+Smart Doctor Connect AI - Full Plan
+Tech Stack Summary
+Layer
+Frontend
+Backend
+Database
+AI Chat
+Embeddings
+Vector Search
+Real-time Chat
+Auth
+Email
+Encryption
+---
+Database Schema (PostgreSQL + pgvector)
+-- Enable extensions
+CREATE EXTENSION IF NOT EXISTS "pgvector";
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+-- ===================== USERS & AUTH =====================
+CREATE TABLE users (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL CHECK (role IN ('PATIENT', 'DOCTOR', 'ADMIN')),
+    is_verified BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+CREATE TABLE refresh_tokens (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    token VARCHAR(512) NOT NULL,
+    expires_at TIMESTAMP NOT NULL,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+-- ===================== DOCTOR PROFILES =====================
+CREATE TABLE doctors (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+    name VARCHAR(255) NOT NULL,
+    specialization VARCHAR(255) NOT NULL,
+    city VARCHAR(100) NOT NULL,
+    address TEXT,
+    consultation_type VARCHAR(20) NOT NULL CHECK (consultation_type IN ('ONLINE', 'PHYSICAL', 'BOTH')),
+    profile_picture_url TEXT,
+    experience_years INTEGER DEFAULT 0,
+    bio TEXT,
+    phone VARCHAR(20),
+    average_rating DECIMAL(3,2) DEFAULT 0.00,
+    total_ratings INTEGER DEFAULT 0,
+    is_available BOOLEAN DEFAULT TRUE,
+    -- Embedding for semantic search (Cohere produces 1024-dim vectors)
+    profile_embedding vector(1024),
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX idx_doctors_specialization ON doctors(specialization);
+CREATE INDEX idx_doctors_city ON doctors(city);
+CREATE INDEX idx_doctors_consultation_type ON doctors(consultation_type);
+CREATE INDEX idx_doctors_available ON doctors(is_available);
+-- IVFFlat index for vector similarity search
+CREATE INDEX idx_doctors_embedding ON doctors USING ivfflat (profile_embedding vector_cosine_ops) WITH (lists = 100);
+-- ===================== PATIENTS =====================
+CREATE TABLE patients (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+    name VARCHAR(255) NOT NULL,
+    phone VARCHAR(20),
+    city VARCHAR(100),
+    date_of_birth DATE,
+    gender VARCHAR(10),
+    -- ENCRYPTED fields (stored as AES-256 encrypted base64 strings)
+    medical_history_encrypted TEXT,  -- AES encrypted JSON
+    allergies_encrypted TEXT,        -- AES encrypted
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+-- ===================== AVAILABILITY & SCHEDULING =====================
+CREATE TABLE doctor_availability (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    doctor_id UUID REFERENCES doctors(id) ON DELETE CASCADE,
+    day_of_week INTEGER NOT NULL CHECK (day_of_week BETWEEN 0 AND 6), -- 0=Monday
+    start_time TIME NOT NULL,
+    end_time TIME NOT NULL,
+    slot_duration_minutes INTEGER DEFAULT 30,
+    consultation_type VARCHAR(20) NOT NULL CHECK (consultation_type IN ('ONLINE', 'PHYSICAL', 'BOTH')),
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX idx_availability_doctor ON doctor_availability(doctor_id);
+-- Specific date overrides (holidays, extra hours)
+CREATE TABLE availability_overrides (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    doctor_id UUID REFERENCES doctors(id) ON DELETE CASCADE,
+    override_date DATE NOT NULL,
+    is_unavailable BOOLEAN DEFAULT FALSE, -- true = day off
+    start_time TIME,  -- if not day off, custom hours
+    end_time TIME,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+-- ===================== APPOINTMENTS =====================
+CREATE TABLE appointments (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    doctor_id UUID REFERENCES doctors(id) ON DELETE CASCADE,
+    patient_id UUID REFERENCES patients(id) ON DELETE CASCADE,
+    appointment_date DATE NOT NULL,
+    start_time TIME NOT NULL,
+    end_time TIME NOT NULL,
+    consultation_type VARCHAR(20) NOT NULL CHECK (consultation_type IN ('ONLINE', 'PHYSICAL')),
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING' 
+        CHECK (status IN ('PENDING', 'CONFIRMED', 'CANCELLED', 'COMPLETED', 'NO_SHOW')),
+    -- ENCRYPTED
+    symptoms_encrypted TEXT,         -- AES encrypted
+    notes_encrypted TEXT,            -- AES encrypted (doctor's notes)
+    cancellation_reason TEXT,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX idx_appointments_doctor ON appointments(doctor_id, appointment_date);
+CREATE INDEX idx_appointments_patient ON appointments(patient_id);
+CREATE INDEX idx_appointments_status ON appointments(status);
+CREATE UNIQUE INDEX idx_no_double_booking ON appointments(doctor_id, appointment_date, start_time) 
+    WHERE status NOT IN ('CANCELLED');
+-- ===================== CHAT & MESSAGING =====================
+CREATE TABLE chat_sessions (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    doctor_id UUID REFERENCES doctors(id) ON DELETE CASCADE,
+    patient_id UUID REFERENCES patients(id) ON DELETE CASCADE,
+    status VARCHAR(20) DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'CLOSED', 'AI_HANDLING')),
+    ai_summary TEXT,  -- AI-generated conversation summary
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX idx_chat_doctor ON chat_sessions(doctor_id);
+CREATE INDEX idx_chat_patient ON chat_sessions(patient_id);
+CREATE TABLE chat_messages (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    session_id UUID REFERENCES chat_sessions(id) ON DELETE CASCADE,
+    sender_type VARCHAR(20) NOT NULL CHECK (sender_type IN ('PATIENT', 'DOCTOR', 'AI')),
+    sender_id UUID, -- user_id of sender (NULL for AI)
+    -- ENCRYPTED message content
+    content_encrypted TEXT NOT NULL,  -- AES encrypted
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX idx_messages_session ON chat_messages(session_id, created_at);
+-- ===================== AI CHATBOT DATA =====================
+CREATE TABLE chatbot_interactions (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    session_id UUID REFERENCES chat_sessions(id) ON DELETE CASCADE,
+    patient_id UUID REFERENCES patients(id),
+    -- Data collected by AI chatbot (encrypted)
+    collected_name VARCHAR(255),
+    collected_contact VARCHAR(100),
+    collected_symptoms_encrypted TEXT,  -- AES encrypted
+    collected_availability TEXT,        -- preferred time slots (JSON)
+    ai_suggested_doctors JSONB,        -- [{doctor_id, reason}]
+    ai_suggested_slots JSONB,          -- [{date, time}]
+    status VARCHAR(20) DEFAULT 'IN_PROGRESS' 
+        CHECK (status IN ('IN_PROGRESS', 'COMPLETED', 'ESCALATED')),
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+-- ===================== RATINGS & REVIEWS =====================
+CREATE TABLE ratings (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    doctor_id UUID REFERENCES doctors(id) ON DELETE CASCADE,
+    patient_id UUID REFERENCES patients(id) ON DELETE CASCADE,
+    appointment_id UUID REFERENCES appointments(id),
+    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    review TEXT,
+    created_at TIMESTAMP DEFAULT NOW(),
+    UNIQUE(appointment_id)  -- one review per appointment
+);
+CREATE INDEX idx_ratings_doctor ON ratings(doctor_id);
+-- ===================== NOTIFICATIONS & REMINDERS =====================
+CREATE TABLE notifications (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    type VARCHAR(50) NOT NULL, -- 'APPOINTMENT_REMINDER', 'NEW_MESSAGE', 'BOOKING_CONFIRMED', etc.
+    title VARCHAR(255) NOT NULL,
+    message TEXT NOT NULL,
+    is_read BOOLEAN DEFAULT FALSE,
+    metadata JSONB,  -- extra data (appointment_id, etc.)
+    created_at TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX idx_notifications_user ON notifications(user_id, is_read);
+CREATE TABLE email_logs (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    recipient_email VARCHAR(255) NOT NULL,
+    subject VARCHAR(255) NOT NULL,
+    template_type VARCHAR(50) NOT NULL,
+    status VARCHAR(20) DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'SENT', 'FAILED')),
+    resend_message_id VARCHAR(255),
+    error_message TEXT,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+-- ===================== FOLLOW-UP REMINDERS =====================
+CREATE TABLE follow_up_reminders (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    appointment_id UUID REFERENCES appointments(id) ON DELETE CASCADE,
+    doctor_id UUID REFERENCES doctors(id),
+    patient_id UUID REFERENCES patients(id),
+    reminder_date TIMESTAMP NOT NULL,
+    message TEXT,
+    is_sent BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX idx_reminders_date ON follow_up_reminders(reminder_date) WHERE is_sent = FALSE;
+---
+Architecture Diagram (Conceptual)
+┌─────────────────┐         ┌──────────────────────────────────┐
+│   React + TS    │◄─REST──►│     Spring Boot (App Runner)     │
+│   (Netlify)     │◄─WS────►│                                  │
+└─────────────────┘         │  ┌────────────┐ ┌─────────────┐ │
+                            │  │Spring Sec. │ │ WebSocket   │ │
+                            │  │JWT Auth    │ │ (STOMP)     │ │
+                            │  └────────────┘ └─────────────┘ │
+                            │  ┌────────────┐ ┌─────────────┐ │
+                            │  │AES-256     │ │ Scheduler   │ │
+                            │  │Encryption  │ │ (Reminders) │ │
+                            │  └────────────┘ └─────────────┘ │
+                            └──────────┬───────────┬───────────┘
+                                       │           │
+                    ┌──────────────────┐│   ┌──────┴──────────┐
+                    │  PostgreSQL      ││   │  AWS Bedrock     │
+                    │  + pgvector      ││   │  - Claude 4.6    │
+                    │  (DigitalOcean)  ││   │  - Cohere Embed  │
+                    └──────────────────┘│   └─────────────────┘
+                                        │
+                              ┌──────────┴──────┐
+                              │   Resend API    │
+                              │   (Email)       │
+                              └─────────────────┘
+---
+## Backend Implementation Plan (Java Spring Boot)
+### Phase 1: Project Setup & Core Infrastructure
+1. **Initialize Spring Boot project** (Spring Initializr)
+   - Dependencies: Spring Web, Spring Security, Spring Data JPA, Spring WebSocket, PostgreSQL Driver, Lombok, Validation
+   - Java 17+, Maven or Gradle
+2. **Database & JPA Setup**
+   - Configure DigitalOcean PostgreSQL connection (SSL required)
+   - Enable pgvector via Hibernate custom types or `hibernate-vector` library
+   - Create all entity classes matching schema above
+   - Flyway or Liquibase for migrations
+3. **Security & Auth Module**
+   - JWT generation/validation (access token 15min, refresh token 7d)
+   - Role-based access (`PATIENT`, `DOCTOR`, `ADMIN`)
+   - Registration + login endpoints
+   - Email verification flow (via Resend)
+4. **Encryption Service**
+   - AES-256-GCM encryption/decryption utility
+   - Encryption key stored in environment variable (AWS Secrets Manager recommended)
+   - JPA `@Converter` for automatic encrypt/decrypt on entity fields
+### Phase 2: Doctor Profiles & Search
+5. **Doctor CRUD**
+   - Profile creation/update endpoints
+   - Profile picture upload (store in AWS S3 → URL in DB)
+   - On profile create/update: generate embedding from `"{specialization} {city} {bio} {consultation_type}"` via Cohere Embed on Bedrock → store in `profile_embedding`
+6. **Search System (Dual approach)**
+   - **Simple filter search**: GET `/api/doctors/search?specialization=X&city=Y&consultationType=Z` (SQL WHERE clauses)
+   - **AI semantic search**: POST `/api/doctors/ai-search` with body `{query: "back pain in Lahore"}` → generate embedding for query → pgvector cosine similarity → rank by similarity + availability + rating
+   - Combine both: filter first, then rank by embedding similarity within filtered set
+7. **Availability Management**
+   - CRUD for weekly availability schedule
+   - Override endpoints for specific dates
+   - Endpoint to get available time slots for a given date: computes slots from schedule minus booked appointments
+### Phase 3: Appointment Booking
+8. **Booking Flow**
+   - POST `/api/appointments/book` - patient selects doctor + date + slot
+   - Conflict detection (unique index ensures no double booking)
+   - Status management: PENDING → CONFIRMED (doctor confirms) → COMPLETED
+   - Cancellation with reason
+9. **Notifications on Booking**
+   - Email to doctor (via Resend): "New appointment booked"
+   - Email to patient: "Appointment confirmed"
+   - In-app notification stored in `notifications` table
+### Phase 4: AI Chatbot & Communication
+10. **WebSocket Chat Infrastructure**
+    - STOMP over WebSocket with Spring
+    - Topics: `/topic/chat/{sessionId}` for real-time messages
+    - Message persistence to `chat_messages` table (encrypted)
+11. **AI Chatbot Agent**
+    - When doctor is unavailable OR patient initiates from search:
+      - AI takes over the session (`status = 'AI_HANDLING'`)
+      - System prompt instructs Claude to: greet, collect symptoms, collect availability preference, suggest doctors
+      - Each message: patient message → send to Claude with conversation history → respond → store in DB
+    - AI collects structured data → stores in `chatbot_interactions`
+    - When data is complete: AI suggests doctors, offers to book appointment
+    - AI can directly call booking endpoint internally
+12. **Email Notifications**
+    - Resend integration (REST API, free tier: 100 emails/day)
+    - Templates: appointment confirmation, doctor notification, follow-up reminder
+    - Use Resend's `onboarding@resend.dev` sender (no domain needed)
+### Phase 5: Extra AI Features & Polish
+13. **Waiting Time Prediction**
+    - Based on: number of appointments ahead, average slot duration
+    - Simple calculation: `appointments_before * avg_duration`
+14. **Follow-up Reminders**
+    - Spring `@Scheduled` task runs every hour
+    - Checks `follow_up_reminders` table for due reminders
+    - Sends email via Resend
+15. **Doctor Availability Updates (Real-time)**
+    - When appointment is booked/cancelled, broadcast availability update via WebSocket
+    - Frontend listens and updates UI in real-time
+---
+Frontend Implementation Plan (React + TypeScript)
+Phase 1: Setup & Auth
+1. Project Setup
+   - Vite + React + TypeScript
+   - TailwindCSS for styling (fast for hackathon)
+   - React Router v6 for navigation
+   - Axios for API calls
+   - @stomp/stompjs for WebSocket
+2. Auth Pages
+   - Login page (email + password)
+   - Registration page (choose role: Patient / Doctor)
+   - JWT token storage in httpOnly cookie or localStorage
+   - Protected route wrapper
+Phase 2: Doctor Side
+3. Doctor Dashboard
+   - Profile management form
+   - Availability schedule editor (weekly grid)
+   - Upcoming appointments list
+   - Chat inbox (unread messages highlighted)
+Phase 3: Patient Side
+4. Search Page (Main landing for patients)
+   - Search bar with free text input
+   - Filter sidebar: specialization, city, consultation type
+   - Doctor cards with: name, specialization, city, rating, availability badge
+   - "AI Search" mode: type symptoms → get AI-ranked results
+5. Doctor Profile Page
+   - Full profile view
+   - Available time slots calendar
+   - "Book Appointment" button
+   - "Chat with Doctor" button → opens chat
+6. Chat Interface
+   - Real-time WebSocket chat
+   - AI indicator when chatbot is responding
+   - Message history
+   - Typing indicators
+7. Appointment Booking Flow
+   - Date picker → available slot selection → confirm
+   - Booking confirmation screen
+   - "My Appointments" page with status tracking
+Phase 4: Polish
+8. Notifications
+   - Bell icon with unread count
+   - Dropdown with notification list
+   - Toast notifications for real-time events
+9. Mobile Responsiveness
+   - TailwindCSS responsive utilities
+   - Hamburger menu for mobile nav
+   - Full-width cards on mobile
+---
+Evaluation Criteria Coverage
+Criteria
+Doctor Recommendation Accuracy
+Appointment & Scheduling Efficiency
+AI Chatbot Performance
+User Experience
+System Reliability & Scalability
+---
+Key API Endpoints Summary
+AUTH:
+  POST /api/auth/register
+  POST /api/auth/login
+  POST /api/auth/refresh
+  POST /api/auth/verify-email
+DOCTORS:
+  GET  /api/doctors/search?specialization=&city=&type=
+  POST /api/doctors/ai-search  {query: "..."}
+  GET  /api/doctors/{id}
+  PUT  /api/doctors/profile  (doctor updates own)
+  GET  /api/doctors/{id}/availability?date=
+APPOINTMENTS:
+  POST /api/appointments/book
+  GET  /api/appointments/my  (patient or doctor)
+  PUT  /api/appointments/{id}/status
+  DELETE /api/appointments/{id}/cancel
+CHAT:
+  WebSocket: /ws/chat
+  GET  /api/chat/sessions  (list sessions)
+  GET  /api/chat/sessions/{id}/messages
+  POST /api/chat/sessions  (start new session)
+NOTIFICATIONS:
+  GET  /api/notifications
+  PUT  /api/notifications/{id}/read
+RATINGS:
+  POST /api/ratings
+  GET  /api/doctors/{id}/ratings
+---
