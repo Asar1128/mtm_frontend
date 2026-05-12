@@ -8,6 +8,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { PrivateRoute, RoleRoute } from '@/routes/PrivateRoute';
 import Navbar from '@/components/layout/Navbar';
+import Footer from '@/components/layout/Footer';
 
 import HomePage from '@/pages/HomePage';
 import LoginPage from '@/pages/LoginPage';
@@ -38,7 +39,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
-          <div className="min-h-screen bg-slate-950 text-slate-200">
+          <div className="min-h-screen bg-theme-bg text-theme-text font-sans">
             <Navbar />
             <AnimatePresence mode="wait">
               <Routes>
@@ -73,6 +74,7 @@ function App() {
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </AnimatePresence>
+            <Footer />
           </div>
 
           <ToastContainer

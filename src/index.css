@@ -3,6 +3,17 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --theme-bg: #f8f9fc;
+    --theme-bg-secondary: #f4f6f0;
+    --theme-text: #2e384d;
+    --theme-muted: #8b8b9b;
+    --theme-primary: #7b61ff;
+    --theme-primary-light: #eae6f9;
+    --theme-card: #ffffff;
+    --theme-card-blue: #e8edf8;
+  }
+
   * {
     @apply box-border;
   }
@@ -12,7 +23,10 @@
   }
 
   body {
-    @apply bg-slate-950 text-slate-100 font-sans antialiased;
+    /* Using the new theme variables, but keeping original classes just in case, wait, let's switch to the new theme completely for this page */
+    background-color: var(--theme-bg);
+    color: var(--theme-text);
+    @apply font-sans antialiased;
   }
 
   ::-webkit-scrollbar {
@@ -20,15 +34,16 @@
   }
 
   ::-webkit-scrollbar-track {
-    @apply bg-slate-900;
+    background-color: var(--theme-bg);
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply bg-slate-700 rounded-full;
+    background-color: var(--theme-muted);
+    @apply rounded-full;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-slate-600;
+    background-color: var(--theme-text);
   }
 }
 
@@ -54,12 +69,27 @@
   }
 
   .input-field {
-    @apply w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white
-           placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500
+    @apply w-full bg-theme-card border border-theme-primary-light rounded-xl px-4 py-3 text-sm text-theme-text
+           placeholder:text-theme-muted focus:outline-none focus:ring-2 focus:ring-theme-primary
            focus:border-transparent transition-all duration-200;
   }
 
   .card {
     @apply glass rounded-2xl p-6;
+  }
+
+  .bg-grid-pattern {
+    background-size: 30px 30px;
+    background-image: 
+      linear-gradient(to right, rgba(139, 139, 155, 0.1) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(139, 139, 155, 0.1) 1px, transparent 1px);
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }

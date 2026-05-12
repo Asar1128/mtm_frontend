@@ -15,28 +15,28 @@ const socials = [
 ];
 
 const Footer = () => (
-  <footer className="border-t border-white/5 bg-slate-950">
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
+  <footer className="border-t border-theme-primary-light/50 bg-white">
+    <div className="max-w-7xl mx-auto px-6 py-16">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
         {/* Brand */}
         <div className="col-span-2 md:col-span-1">
-          <Link to="/" className="flex items-center gap-2 font-bold text-xl mb-3">
-            <span className="bg-brand-600 rounded-lg p-1.5"><Zap size={18} className="text-white" /></span>
-            <span className="gradient-text">MTM</span>
+          <Link to="/" className="flex items-center gap-2 font-bold text-xl mb-4 text-theme-text">
+            <span className="bg-theme-primary rounded-lg p-1.5"><Zap size={18} className="text-white" /></span>
+            <span>MTM</span>
           </Link>
-          <p className="text-slate-500 text-sm leading-relaxed">
-            Modern full-stack platform built for scale and speed.
+          <p className="text-theme-muted text-sm leading-relaxed">
+            Modern full-stack platform built for scale and speed, bringing healthcare to your fingertips.
           </p>
           {/* Socials */}
-          <div className="flex gap-3 mt-4">
+          <div className="flex gap-3 mt-6">
             {socials.map(({ icon: Icon, href, label }) => (
               <a
                 key={label}
                 href={href}
                 aria-label={label}
-                className="text-slate-500 hover:text-white transition-colors p-1.5 rounded-lg hover:bg-white/10"
+                className="text-theme-muted hover:text-theme-primary transition-colors p-2 rounded-xl bg-theme-primary-light/30 hover:bg-theme-primary-light"
               >
-                <Icon size={16} />
+                <Icon size={18} />
               </a>
             ))}
           </div>
@@ -45,11 +45,11 @@ const Footer = () => (
         {/* Links */}
         {Object.entries(footerLinks).map(([group, links]) => (
           <div key={group}>
-            <h4 className="text-sm font-semibold text-white mb-3">{group}</h4>
-            <ul className="space-y-2">
+            <h4 className="text-sm font-bold text-theme-text mb-4 uppercase tracking-wider">{group}</h4>
+            <ul className="space-y-3">
               {links.map((l) => (
                 <li key={l.to}>
-                  <Link to={l.to} className="text-sm text-slate-500 hover:text-white transition-colors">
+                  <Link to={l.to} className="text-sm font-medium text-theme-muted hover:text-theme-primary transition-colors">
                     {l.label}
                   </Link>
                 </li>
@@ -59,7 +59,7 @@ const Footer = () => (
         ))}
       </div>
 
-      <div className="border-t border-white/5 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
+      <div className="border-t border-theme-primary-light/50 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm font-medium text-theme-muted">
         <p>© {new Date().getFullYear()} MTM. All rights reserved.</p>
         <p>Built with React + Spring Boot</p>
       </div>

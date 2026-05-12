@@ -25,13 +25,13 @@ const AboutPage = () => (
       {/* Hero */}
       <section className="max-w-4xl mx-auto text-center mb-24">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-          <span className="inline-block px-4 py-1.5 rounded-full bg-brand-600/20 border border-brand-500/30 text-brand-300 text-sm font-medium mb-6">
+          <span className="inline-block px-4 py-1.5 rounded-full bg-theme-primary-light border border-theme-primary/20 text-theme-primary text-sm font-medium mb-6 shadow-sm">
             Our Story
           </span>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold mb-6">
-            We're building the<br /><span className="gradient-text">future of dev platforms</span>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold mb-6 text-theme-text">
+            We're building the<br /><span className="bg-gradient-to-r from-theme-primary to-purple-500 bg-clip-text text-transparent">future of dev platforms</span>
           </h1>
-          <p className="text-slate-400 text-lg max-w-2xl mx-auto leading-relaxed">
+          <p className="text-theme-muted text-lg max-w-2xl mx-auto leading-relaxed">
             MTM was born from the frustration of setting up the same boilerplate on every project.
             We set out to create a production-ready full-stack foundation that lets teams ship faster
             without cutting corners.
@@ -43,15 +43,15 @@ const AboutPage = () => (
       <section className="max-w-6xl mx-auto mb-24">
         <div className="grid md:grid-cols-2 gap-8 items-center">
           <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-            <h2 className="text-3xl font-bold mb-4">Our Mission</h2>
-            <p className="text-slate-400 leading-relaxed mb-4">
+            <h2 className="text-3xl font-bold mb-4 text-theme-text">Our Mission</h2>
+            <p className="text-theme-muted leading-relaxed mb-4">
               To eliminate the friction between having an idea and shipping it to production.
               We believe great software shouldn't require weeks of setup — it should start with a
               single clone.
             </p>
-            <p className="text-slate-400 leading-relaxed">
+            <p className="text-theme-muted leading-relaxed">
               Every decision in MTM — from the JWT implementation to the Tailwind design tokens — is
-              made with one question in mind: <em className="text-white">does this make the developer's life better?</em>
+              made with one question in mind: <em className="text-theme-text font-medium">does this make the developer's life better?</em>
             </p>
           </motion.div>
           <motion.div
@@ -67,9 +67,9 @@ const AboutPage = () => (
               { value: '50+',   label: 'Countries'        },
               { value: '4.9★',  label: 'Avg. Rating'      },
             ].map((s) => (
-              <div key={s.label} className="card text-center">
-                <p className="text-3xl font-extrabold gradient-text">{s.value}</p>
-                <p className="text-sm text-slate-500 mt-1">{s.label}</p>
+              <div key={s.label} className="bg-white rounded-[24px] p-6 text-center shadow-sm border border-theme-primary-light/30">
+                <p className="text-3xl font-extrabold text-theme-primary">{s.value}</p>
+                <p className="text-sm text-theme-muted mt-1 font-medium">{s.label}</p>
               </div>
             ))}
           </motion.div>
@@ -79,8 +79,8 @@ const AboutPage = () => (
       {/* Values */}
       <section className="max-w-6xl mx-auto mb-24">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold mb-3">What we stand for</h2>
-          <p className="text-slate-400">The principles that guide every line of code we write.</p>
+          <h2 className="text-3xl font-bold mb-3 text-theme-text">What we stand for</h2>
+          <p className="text-theme-muted">The principles that guide every line of code we write.</p>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {values.map((v, i) => (
@@ -90,13 +90,13 @@ const AboutPage = () => (
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1, duration: 0.4 }}
-              className="card hover:border-brand-600/30 transition-all group"
+              className="bg-white rounded-[32px] p-8 shadow-sm border border-theme-primary-light/30 hover:shadow-md hover:border-theme-primary-light transition-all group"
             >
-              <div className="w-11 h-11 rounded-xl bg-brand-600/20 flex items-center justify-center mb-4 group-hover:bg-brand-600/30 transition-colors">
-                <v.icon size={20} className="text-brand-400" />
+              <div className="w-14 h-14 rounded-2xl bg-theme-primary-light/50 flex items-center justify-center mb-6 group-hover:bg-theme-primary-light transition-colors">
+                <v.icon size={24} className="text-theme-primary" />
               </div>
-              <h3 className="font-semibold text-white mb-2">{v.title}</h3>
-              <p className="text-sm text-slate-400">{v.desc}</p>
+              <h3 className="font-bold text-theme-text mb-3 text-xl">{v.title}</h3>
+              <p className="text-theme-muted leading-relaxed">{v.desc}</p>
             </motion.div>
           ))}
         </div>
@@ -105,8 +105,8 @@ const AboutPage = () => (
       {/* Team */}
       <section className="max-w-5xl mx-auto">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold mb-3">Meet the team</h2>
-          <p className="text-slate-400">The humans behind MTM.</p>
+          <h2 className="text-3xl font-bold mb-3 text-theme-text">Meet the team</h2>
+          <p className="text-theme-muted">The humans behind MTM.</p>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {team.map((member, i) => (
@@ -116,13 +116,13 @@ const AboutPage = () => (
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1, duration: 0.4 }}
-              className="card text-center hover:border-brand-600/30 transition-all"
+              className="bg-white rounded-[32px] p-8 text-center shadow-sm border border-theme-primary-light/30 hover:shadow-md hover:border-theme-primary-light transition-all"
             >
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-600 to-violet-600 flex items-center justify-center text-xl font-bold text-white mx-auto mb-4">
+              <div className="w-20 h-20 rounded-full bg-theme-primary-light flex items-center justify-center text-2xl font-bold text-theme-primary mx-auto mb-6">
                 {member.initials}
               </div>
-              <h3 className="font-semibold text-white">{member.name}</h3>
-              <p className="text-sm text-slate-500 mt-1">{member.role}</p>
+              <h3 className="font-bold text-theme-text text-lg">{member.name}</h3>
+              <p className="text-sm text-theme-muted mt-1 font-medium">{member.role}</p>
             </motion.div>
           ))}
         </div>

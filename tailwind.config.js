@@ -10,6 +10,16 @@ export default {
         sans: ['Inter', 'ui-sans-serif', 'system-ui'],
       },
       colors: {
+        theme: {
+          bg: 'var(--theme-bg)',
+          secondary: 'var(--theme-bg-secondary)',
+          text: 'var(--theme-text)',
+          muted: 'var(--theme-muted)',
+          primary: 'var(--theme-primary)',
+          'primary-light': 'var(--theme-primary-light)',
+          card: 'var(--theme-card)',
+          'card-blue': 'var(--theme-card-blue)',
+        },
         brand: {
           50:  '#f0f4ff',
           100: '#dde6ff',

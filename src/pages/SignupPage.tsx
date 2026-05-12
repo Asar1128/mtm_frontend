@@ -80,7 +80,7 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 py-12">
+    <div className="min-h-screen flex items-center justify-center px-4 bg-theme-bg py-12 pt-20">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -88,11 +88,11 @@ export default function SignupPage() {
         className="w-full max-w-md"
       >
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-white mb-2">Create Account</h1>
-          <p className="text-slate-400">Join SmartDoctor as a patient or doctor</p>
+          <h1 className="text-3xl font-bold text-theme-text mb-2">Create Account</h1>
+          <p className="text-theme-muted font-medium">Join SmartDoctor as a patient or doctor</p>
         </div>
 
-        <div className="bg-slate-900/50 backdrop-blur-sm border border-slate-800 rounded-2xl p-8 shadow-2xl">
+        <div className="bg-white border border-theme-primary-light/50 rounded-3xl p-8 shadow-xl shadow-theme-primary-light/20">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" autoComplete="on">
             <Input
               label="Full Name"
@@ -123,7 +123,7 @@ export default function SignupPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-[38px] text-slate-500 hover:text-slate-300 transition-colors"
+                className="absolute right-3 top-[38px] text-theme-muted hover:text-theme-primary transition-colors"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -159,10 +159,10 @@ export default function SignupPage() {
             </Button>
           </form>
 
-          <div className="mt-6 text-center">
-            <p className="text-sm text-slate-400">
+          <div className="mt-8 text-center">
+            <p className="text-sm font-medium text-theme-muted">
               Already have an account?{' '}
-              <Link to="/login" className="text-emerald-400 hover:text-emerald-300 font-medium transition-colors">
+              <Link to="/login" className="text-theme-primary hover:underline font-bold transition-colors">
                 Sign in
               </Link>
             </p>

@@ -55,16 +55,16 @@ const Navbar = () => {
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? 'bg-slate-950/90 backdrop-blur-lg border-b border-white/5 shadow-xl' : 'bg-transparent'
+        scrolled ? 'bg-white/90 backdrop-blur-lg border-b border-theme-primary-light/50 shadow-sm' : 'bg-transparent'
       }`}
     >
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2 font-bold text-xl group">
-          <span className="bg-emerald-600 rounded-lg p-1.5 group-hover:bg-emerald-500 transition-colors">
+          <span className="bg-theme-primary rounded-lg p-1.5 group-hover:bg-theme-primary/90 transition-colors">
             <Zap size={18} className="text-white" />
           </span>
-          <span className="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
+          <span className="text-theme-text">
             SmartDoctor
           </span>
         </Link>
@@ -78,8 +78,8 @@ const Navbar = () => {
                 className={({ isActive }) =>
                   `px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 flex items-center gap-2 ${
                     isActive
-                      ? 'text-white bg-white/10'
-                      : 'text-slate-400 hover:text-white hover:bg-white/5'
+                      ? 'text-theme-primary bg-theme-primary-light/50'
+                      : 'text-theme-muted hover:text-theme-primary hover:bg-theme-primary-light/30'
                   }`
                 }
               >
@@ -96,7 +96,7 @@ const Navbar = () => {
             <>
               <button
                 onClick={() => setNotifOpen(!notifOpen)}
-                className="relative p-2 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white transition-colors"
+                className="relative p-2 rounded-lg hover:bg-theme-primary-light/30 text-theme-muted hover:text-theme-primary transition-colors"
                 aria-label="Notifications"
               >
                 <Bell size={18} />
@@ -104,7 +104,7 @@ const Navbar = () => {
               </button>
               <button
                 onClick={() => navigate('/dashboard')}
-                className="flex items-center gap-2 text-sm text-slate-300 hover:text-white transition-colors"
+                className="flex items-center gap-2 text-sm text-theme-muted hover:text-theme-primary transition-colors"
               >
                 <Avatar
                   size="sm"
@@ -116,7 +116,7 @@ const Navbar = () => {
               </button>
               <button
                 onClick={logout}
-                className="text-slate-400 hover:text-red-400 transition-colors p-2 rounded-lg hover:bg-red-500/10"
+                className="text-theme-muted hover:text-red-500 transition-colors p-2 rounded-lg hover:bg-red-50"
                 title="Logout"
                 aria-label="Logout"
               >
@@ -137,7 +137,7 @@ const Navbar = () => {
 
         {/* Mobile Hamburger */}
         <button
-          className="md:hidden p-2 rounded-lg hover:bg-white/10 transition-colors text-slate-300"
+          className="md:hidden p-2 rounded-lg hover:bg-theme-primary-light/30 transition-colors text-theme-muted"
           onClick={() => setMobileOpen((v) => !v)}
           aria-label="Toggle menu"
         >
@@ -152,12 +152,12 @@ const Navbar = () => {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="absolute right-4 top-16 w-80 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-50 max-h-96 overflow-y-auto"
+            className="absolute right-4 top-16 w-80 bg-white border border-theme-primary-light rounded-xl shadow-2xl z-50 max-h-96 overflow-y-auto"
           >
-            <div className="p-4 border-b border-slate-800">
-              <h3 className="font-semibold text-white">Notifications</h3>
+            <div className="p-4 border-b border-theme-primary-light/50">
+              <h3 className="font-semibold text-theme-text">Notifications</h3>
             </div>
-            <div className="p-4 text-center text-slate-500 text-sm">
+            <div className="p-4 text-center text-theme-muted text-sm">
               No new notifications
             </div>
           </motion.div>
@@ -173,7 +173,7 @@ const Navbar = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className="md:hidden bg-slate-900/95 backdrop-blur-xl border-b border-white/5 px-4 pb-4 pt-2"
+            className="md:hidden bg-white/95 backdrop-blur-xl border-b border-theme-primary-light/50 px-4 pb-4 pt-2 shadow-lg"
           >
             <ul className="flex flex-col gap-1 mb-4">
               {navLinks.map((l) => (
@@ -183,7 +183,7 @@ const Navbar = () => {
                     onClick={() => setMobileOpen(false)}
                     className={({ isActive }) =>
                       `flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                        isActive ? 'text-white bg-white/10' : 'text-slate-400 hover:text-white hover:bg-white/5'
+                        isActive ? 'text-theme-primary bg-theme-primary-light/50' : 'text-theme-muted hover:text-theme-primary hover:bg-theme-primary-light/30'
                       }`
                     }
                   >

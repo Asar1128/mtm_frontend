@@ -1,50 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Search, Filter, MapPin, Stethoscope, Calendar, MessageSquare, Loader2, Sparkles } from 'lucide-react';
+import { ChevronLeft, Bell, Calendar, MapPin, Search, SlidersHorizontal, Heart, ArrowRight, Loader2, Stethoscope, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { toast } from 'react-toastify';
-import Button from '@/components/ui/Button';
-import Input from '@/components/ui/Input';
-import Select from '@/components/ui/Select';
-import Badge from '@/components/ui/Badge';
-import Avatar from '@/components/ui/Avatar';
-import StarRating from '@/components/ui/StarRating';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { doctorApi } from '@/api/doctor.api';
 import { sanitizeInput } from '@/utils/security';
 import type { Doctor, DoctorSearchParams } from '@/types';
-
-const specializationOptions = [
-  { value: '', label: 'All Specializations' },
-  { value: 'Cardiologist', label: 'Cardiologist' },
-  { value: 'Dermatologist', label: 'Dermatologist' },
-  { value: 'Orthopedic', label: 'Orthopedic' },
-  { value: 'Dentist', label: 'Dentist' },
-  { value: 'Neurologist', label: 'Neurologist' },
-  { value: 'Pediatrician', label: 'Pediatrician' },
-  { value: 'General Physician', label: 'General Physician' },
-  { value: 'Gynecologist', label: 'Gynecologist' },
-  { value: 'Psychiatrist', label: 'Psychiatrist' },
-];
-
-const cityOptions = [
-  { value: '', label: 'All Cities' },
-  { value: 'Lahore', label: 'Lahore' },
-  { value: 'Karachi', label: 'Karachi' },
-  { value: 'Islamabad', label: 'Islamabad' },
-  { value: 'Rawalpindi', label: 'Rawalpindi' },
-  { value: 'Faisalabad', label: 'Faisalabad' },
-  { value: 'Peshawar', label: 'Peshawar' },
-  { value: 'Multan', label: 'Multan' },
-];
-
-const typeOptions = [
-  { value: '', label: 'All Types' },
-  { value: 'ONLINE', label: 'Online' },
-  { value: 'PHYSICAL', label: 'Physical' },
-  { value: 'BOTH', label: 'Both' },
-];
 
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -54,7 +17,6 @@ export default function SearchPage() {
   const [city, setCity] = useState(searchParams.get('city') || '');
   const [consultationType, setConsultationType] = useState(searchParams.get('type') || '');
   const [isAiSearch, setIsAiSearch] = useState(false);
-  const [showFilters, setShowFilters] = useState(false);
 
   const searchDoctors = useCallback(async () => {
     const params: DoctorSearchParams = {};
@@ -85,101 +47,75 @@ export default function SearchPage() {
     setSearchParams(params);
   }, [query, specialization, city, consultationType, setSearchParams]);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSearch = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     const sanitized = sanitizeInput(query);
     setQuery(sanitized);
     setIsAiSearch(false);
     refetch();
   };
 
-  const handleAiSearch = () => {
-    const sanitized = sanitizeInput(query);
-    if (!sanitized.trim()) {
-      toast.info('Please enter symptoms or description first');
-      return;
-    }
-    setQuery(sanitized);
-    setIsAiSearch(true);
-    refetch();
-  };
-
   return (
-    <div className="min-h-screen pt-24 pb-12 px-4">
-      <div className="max-w-6xl mx-auto">
-        {/* Search Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-white mb-2">Find a Doctor</h1>
-          <p className="text-slate-400">Search by symptoms, specialization, or location</p>
+    <div className="min-h-screen bg-theme-bg text-theme-text font-sans flex flex-col relative overflow-hidden pt-24 pb-12">
+      {/* Top Navigation */}
+      <div className="px-6 py-2 flex items-center justify-between max-w-4xl mx-auto w-full z-10">
+        <button onClick={() => navigate(-1)} className="w-12 h-12 rounded-full bg-theme-primary-light/50 hover:bg-theme-primary-light flex items-center justify-center text-theme-text transition-colors">
+          <ChevronLeft size={24} />
+        </button>
+        <h1 className="text-lg font-medium text-theme-text">Explore Doctor's</h1>
+        <div className="flex gap-3">
+          <button className="w-12 h-12 rounded-full bg-theme-primary-light/50 hover:bg-theme-primary-light flex items-center justify-center text-theme-text transition-colors">
+            <Bell size={22} className="text-theme-text" />
+          </button>
+          <button className="w-12 h-12 rounded-full bg-theme-primary-light/50 hover:bg-theme-primary-light flex items-center justify-center text-theme-text transition-colors">
+            <Calendar size={22} className="text-theme-text" />
+          </button>
+        </div>
+      </div>
+
+      <div className="px-6 max-w-4xl mx-auto w-full z-10">
+        {/* Header Text */}
+        <div className="mb-6">
+          <h2 className="text-[34px] leading-[1.1] font-medium tracking-tight text-theme-text">
+            The right Doctor, for<br />your needs. <span className="inline-block text-yellow-400">✨</span>
+          </h2>
         </div>
 
         {/* Search Bar */}
-        <form onSubmit={handleSearch} className="mb-6">
-          <div className="flex gap-3">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={20} />
-              <Input
-                placeholder="Describe symptoms or search by name/specialization..."
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-            <Button type="submit" disabled={isLoading}>
-              {isLoading ? <Loader2 className="animate-spin" size={18} /> : <Search size={18} />}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={handleAiSearch}
-              disabled={isLoading}
-              className="hidden sm:flex items-center gap-2"
-            >
-              <Sparkles size={16} />
-              AI Search
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setShowFilters(!showFilters)}
-              className="sm:hidden"
-            >
-              <Filter size={18} />
-            </Button>
+        <div className="flex items-center gap-3 mb-6">
+          <div className="flex-1 relative bg-white/60 rounded-2xl flex items-center px-4 h-14 border border-theme-primary-light/30 shadow-sm">
+            <Search className="text-theme-muted shrink-0" size={20} />
+            <input
+              type="text"
+              placeholder="Search by Doctor's..."
+              className="bg-transparent border-none outline-none w-full px-3 text-theme-text placeholder:text-theme-muted font-medium"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+            />
           </div>
-        </form>
+          <button className="h-14 w-14 rounded-2xl bg-theme-primary-light/70 hover:bg-theme-primary-light flex items-center justify-center text-theme-text shrink-0 shadow-sm transition-colors" onClick={() => handleSearch()}>
+            <MapPin size={22} />
+          </button>
+        </div>
 
-        {/* Filters */}
-        <motion.div
-          initial={false}
-          animate={{ height: showFilters ? 'auto' : 'auto' }}
-          className={`grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 ${showFilters ? '' : 'hidden sm:grid'}`}
-        >
-          <Select
-            label="Specialization"
-            value={specialization}
-            onChange={(e) => setSpecialization(e.target.value)}
-            options={specializationOptions}
-          />
-          <Select
-            label="City"
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-            options={cityOptions}
-          />
-          <Select
-            label="Consultation Type"
-            value={consultationType}
-            onChange={(e) => setConsultationType(e.target.value)}
-            options={typeOptions}
-          />
-        </motion.div>
+        {/* Filter Pills */}
+        <div className="flex gap-3 overflow-x-auto hide-scrollbar mb-8 pb-1">
+          <button className="h-12 w-16 rounded-xl bg-orange-200/80 text-orange-900 flex items-center justify-center shrink-0 shadow-sm hover:bg-orange-300/80 transition-colors">
+            <SlidersHorizontal size={20} />
+          </button>
+          {['General Visits', 'Specialist Visits', 'Medical Test'].map((tab) => (
+            <button key={tab} className="h-12 px-5 rounded-xl bg-theme-secondary/70 border border-theme-primary-light/20 text-theme-text font-medium text-sm shrink-0 whitespace-nowrap shadow-sm hover:bg-theme-secondary transition-colors">
+              {tab}
+            </button>
+          ))}
+        </div>
 
         {/* AI Search Indicator */}
         {isAiSearch && (
-          <div className="mb-4 flex items-center gap-2 text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-2">
-            <Sparkles size={16} />
-            <span className="text-sm">AI-powered search results for &quot;{query}&quot;</span>
+          <div className="mb-6 flex items-center gap-2 text-theme-primary bg-theme-primary-light border border-theme-primary/20 rounded-xl px-4 py-3 shadow-sm">
+            <Sparkles size={18} />
+            <span className="text-sm font-medium">AI-powered search results for &quot;{query}&quot;</span>
           </div>
         )}
 
@@ -189,84 +125,81 @@ export default function SearchPage() {
             <LoadingSpinner size="lg" />
           </div>
         ) : doctors && doctors.length > 0 ? (
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="space-y-6 mb-10">
             {doctors.map((doctor: Doctor, i: number) => (
               <motion.div
                 key={doctor.id}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
-                className="bg-slate-900/50 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition-all cursor-pointer group"
+                className="bg-theme-card-blue rounded-[36px] p-6 pb-8 relative overflow-hidden shadow-sm cursor-pointer hover:shadow-md transition-shadow group"
                 onClick={() => navigate(`/doctors/${doctor.id}`)}
               >
-                <div className="flex gap-4">
-                  <Avatar
-                    src={doctor.profilePictureUrl}
-                    fallback={doctor.name}
-                    size="lg"
-                    className="shrink-0"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="font-semibold text-white group-hover:text-emerald-400 transition-colors">
-                          {doctor.name}
-                        </h3>
-                        <p className="text-sm text-emerald-400">{doctor.specialization}</p>
-                      </div>
-                      <Badge variant={doctor.isAvailable ? 'success' : 'error'}>
-                        {doctor.isAvailable ? 'Available' : 'Busy'}
-                      </Badge>
-                    </div>
-                    <div className="flex items-center gap-1 text-slate-400 text-sm mt-1">
-                      <MapPin size={14} />
-                      <span className="truncate">{doctor.city}</span>
-                    </div>
-                    <div className="mt-2">
-                      <StarRating rating={doctor.averageRating} size="sm" />
-                    </div>
-                    <div className="flex flex-wrap gap-2 mt-3">
-                      <Badge variant="outline">
-                        {doctor.consultationType === 'BOTH' ? 'Online & Physical' : doctor.consultationType}
-                      </Badge>
-                      {doctor.experienceYears > 0 && (
-                        <Badge variant="outline">{doctor.experienceYears}+ years exp</Badge>
-                      )}
-                    </div>
-                    <div className="flex gap-2 mt-3">
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(`/doctors/${doctor.id}`);
-                        }}
-                      >
-                        <Calendar size={14} className="mr-1" /> Book
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(`/chat?doctor=${doctor.id}`);
-                        }}
-                      >
-                        <MessageSquare size={14} className="mr-1" /> Chat
-                      </Button>
-                    </div>
-                  </div>
+                {/* Doctor Image Background or Element */}
+                <div className="absolute right-0 bottom-0 w-[55%] h-full z-0 flex items-end justify-end pointer-events-none">
+                  <div className="absolute inset-0 bg-gradient-to-r from-theme-card-blue via-transparent to-transparent z-10"></div>
+                  <img src={doctor.profilePictureUrl || "https://ui-avatars.com/api/?name=Doctor+Marcus&background=random"} alt={doctor.name} className="w-full h-full object-cover object-top opacity-90 rounded-br-[36px] mix-blend-multiply" />
                 </div>
+                
+                <div className="relative z-10 flex flex-col h-full w-[65%]">
+                  <div className="mb-6">
+                    <h3 className="text-[26px] font-medium text-theme-text leading-tight mb-1">{doctor.name}</h3>
+                    <p className="text-theme-muted text-sm">{doctor.specialization}</p>
+                  </div>
+
+                  <div className="mb-8">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-theme-primary-light/80 rounded-lg text-theme-primary text-xs font-semibold mb-3 backdrop-blur-sm">
+                      <Calendar size={14} /> 05 Feb 2026
+                    </div>
+                    <p className="text-[22px] font-medium text-theme-text leading-snug">Clinic Visit<br />Appointment</p>
+                  </div>
+
+                  <button className="w-full bg-white/50 backdrop-blur-md border border-white text-theme-text font-medium py-4 px-5 rounded-2xl flex items-center justify-between hover:bg-white/70 transition-colors shadow-sm relative z-20" onClick={(e) => { e.stopPropagation(); navigate(`/doctors/${doctor.id}`); }}>
+                    Book An Appointment
+                    <div className="w-7 h-7 rounded-full border border-theme-text flex items-center justify-center shrink-0">
+                      <ArrowRight size={16} />
+                    </div>
+                  </button>
+                </div>
+                
+                {/* Favorite Button top right */}
+                <button className="absolute top-6 right-6 w-12 h-12 bg-white rounded-full flex items-center justify-center text-theme-text shadow-sm z-20 hover:scale-105 transition-transform" onClick={(e) => { e.stopPropagation(); }}>
+                  <Heart size={22} className="text-theme-text" />
+                </button>
               </motion.div>
             ))}
           </div>
         ) : (
-          <div className="text-center py-20">
-            <Stethoscope className="mx-auto text-slate-600 mb-4" size={48} />
-            <h3 className="text-lg font-medium text-white mb-2">No doctors found</h3>
-            <p className="text-slate-400">Try adjusting your search criteria or use AI search</p>
+          <div className="text-center py-20 bg-theme-card rounded-[36px] shadow-sm mb-10">
+            <Stethoscope className="mx-auto text-theme-muted mb-4" size={48} />
+            <h3 className="text-lg font-medium text-theme-text mb-2">No doctors found</h3>
+            <p className="text-theme-muted">Try adjusting your search criteria</p>
           </div>
         )}
+
+        {/* Complete Health Solutions Section */}
+        <div className="mt-4 mb-8">
+          <h3 className="text-[22px] font-medium text-theme-text mb-5">Complete Health Solutions.</h3>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="bg-[#f8f9fc] border border-theme-primary-light/40 rounded-3xl p-5 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+              <div className="w-14 h-14 bg-[#e2e8f0] rounded-[20px] mb-5 flex items-center justify-center text-[#64748b]">
+                {/* Lungs icon */}
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21a2 2 0 0 0 2-2V9.5a2 2 0 0 0-2-2"/><path d="M5.5 19a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2z"/><path d="M18.5 19a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2z"/></svg>
+              </div>
+              <h4 className="text-lg font-medium text-theme-text mb-1">Pulmonology</h4>
+              <p className="text-[13px] text-theme-muted">12 doctor's available</p>
+            </div>
+            
+            <div className="bg-[#fff9f0] border border-[#fff4e5] rounded-3xl p-5 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+              <div className="w-14 h-14 bg-[#ffeeda] rounded-[20px] mb-5 flex items-center justify-center text-[#f59e0b]">
+                {/* Bone icon */}
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M18 6l-3.5 3.5"/><path d="M6 18l3.5-3.5"/><path d="M6 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M18 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/></svg>
+              </div>
+              <h4 className="text-lg font-medium text-theme-text mb-1">Orthopedics</h4>
+              <p className="text-[13px] text-theme-muted">17 doctor's available</p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
